@@ -82,7 +82,7 @@ function App() {
           </div>
           <button
             type="button"
-            className="refresh-button"
+            className="completed-button"
             aria-label="Delete all completed"
             onClick={async () => {
               filteredItems.forEach(async (item) => {

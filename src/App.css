@@ -34,10 +34,19 @@
 
 .refresh-button {
   display: flex;
+  margin-left: 0;
+  padding: 0.2rem;
+  border: 1px solid white;
+  border-radius: 0.5rem;
+}
+
+.completed-button {
+  display: flex;
   margin-left: auto;
   padding: 0.2rem;
   border: 1px solid white;
   border-radius: 0.5rem;
+  margin-right: 0;
 }
 
 .refresh-button img {
