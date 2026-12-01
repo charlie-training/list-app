@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import "./App.css";
-import { getAllListItems, type ListItemDB } from "./listDAO";
+import { deleteListItem, getAllListItems, type ListItemDB } from "./listDAO";
 import { ApiGuard } from "./ApiGuard";
 import Login from "./Login";
 import ListItemRow, { AddRow } from "./ListItem";
 import refresh from "./assets/refresh.svg";
 import { parseTags } from "./tags";
+import Icon from "@mdi/react";
+import { mdiCloseBoxMultipleOutline } from "@mdi/js";
 
 function App() {
   const [listItems, setListItems] = useState<ListItemDB[]>([]);
@@ -22,11 +24,16 @@ function App() {
   }, [refreshKey]);
 
   const tags = useMemo(
-    () => [...new Set(listItems.flatMap((item) => parseTags(item.tag ?? "")))].sort(),
+    () =>
+      [
+        ...new Set(listItems.flatMap((item) => parseTags(item.tag ?? ""))),
+      ].sort(),
     [listItems],
   );
   const filteredItems = selectedTag
-    ? listItems.filter((item) => parseTags(item.tag ?? "").includes(selectedTag))
+    ? listItems.filter((item) =>
+        parseTags(item.tag ?? "").includes(selectedTag),
+      )
     : listItems;
 
   const apiKey = window.localStorage.getItem("listappkey");
@@ -51,7 +58,9 @@ function App() {
           <div className="tag-filters" aria-label="Filter by tag">
             <button
               type="button"
-              className={selectedTag === null ? "tag-filter selected" : "tag-filter"}
+              className={
+                selectedTag === null ? "tag-filter selected" : "tag-filter"
+              }
               aria-pressed={selectedTag === null}
               onClick={() => setSelectedTag(null)}
             >
@@ -60,7 +69,9 @@ function App() {
             {tags.map((tag) => (
               <button
                 type="button"
-                className={selectedTag === tag ? "tag-filter selected" : "tag-filter"}
+                className={
+                  selectedTag === tag ? "tag-filter selected" : "tag-filter"
+                }
                 aria-pressed={selectedTag === tag}
                 key={tag}
                 onClick={() => setSelectedTag(selectedTag === tag ? null : tag)}
@@ -69,6 +80,25 @@ function App() {
               </button>
             ))}
           </div>
+          <button
+            type="button"
+            className="refresh-button"
+            aria-label="Delete all completed"
+            onClick={async () => {
+              filteredItems.forEach(async (item) => {
+                if (item.status === "complete" && item.id) {
+                  await deleteListItem(item.id);
+                }
+                setRefreshKey((state) => state + 1);
+              });
+            }}
+          >
+            <Icon
+              path={mdiCloseBoxMultipleOutline}
+              size={"32px"}
+              color={"#f58012"}
+            />
+          </button>
           <button
             type="button"
             className="refresh-button"
